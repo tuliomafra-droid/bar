@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BarManager — Gestão Interna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+:root {
+  --bg: #0d0d0d;
+  --bg2: #141414;
+  --bg3: #1a1a1a;
+  --bg4: #222222;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #f0ede8;
+  --text2: #9a9590;
+  --text3: #5a5550;
+  --accent: #c9a96e;
+  --accent2: #a07840;
+  --accent-bg: rgba(201,169,110,0.10);
+  --green: #4caf7d;
+  --green-bg: rgba(76,175,125,0.10);
+  --red: #e05c5c;
+  --red-bg: rgba(224,92,92,0.10);
+  --amber: #e0a84a;
+  --amber-bg: rgba(224,168,74,0.10);
+  --blue: #5b9cf6;
+  --blue-bg: rgba(91,156,246,0.10);
+  --sidebar-w: 220px;
+  --font-serif: 'DM Serif Display', serif;
+  --font-sans: 'DM Sans', sans-serif;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); background: var(--bg); color: var(--text); min-height: 100vh; display: flex; font-size: 14px; line-height: 1.5; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+input, select, textarea { font-family: var(--font-sans); }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+}
+.sidebar-brand {
+  padding: 1.5rem 1.25rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-brand .brand-name {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+  display: block;
+}
+.sidebar-brand .brand-sub {
+  font-size: 11px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 2px;
+}
+.nav { padding: 0.75rem 0; flex: 1; }
+.nav-section-label {
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 0.75rem 1.25rem 0.25rem;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 1.25rem;
+  font-size: 13.5px;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  border-left: 2px solid transparent;
+  position: relative;
+}
+.nav-item i { font-size: 17px; flex-shrink: 0; }
+.nav-item:hover { color: var(--text); background: var(--bg3); }
+.nav-item.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-bg); }
+.nav-badge {
+  margin-left: auto;
+  background: var(--red-bg);
+  color: var(--red);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 99px;
+}
+.sidebar-footer {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--border);
+}
+.sidebar-date {
+  font-size: 11px;
+  color: var(--text3);
+}
+.sidebar-date strong { display: block; color: var(--text2); font-size: 12px; font-weight: 500; }
+
+/* MAIN */
+.main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+.topbar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.topbar-title { font-family: var(--font-serif); font-size: 22px; color: var(--text); }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+.content { padding: 2rem; flex: 1; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border2);
+  cursor: pointer;
+  background: var(--bg3);
+  color: var(--text2);
+  transition: all 0.15s;
+}
+.btn:hover { background: var(--bg4); color: var(--text); border-color: var(--border2); }
+.btn i { font-size: 15px; }
+.btn-primary { background: var(--accent); color: #1a1200; border-color: var(--accent); font-weight: 600; }
+.btn-primary:hover { background: var(--accent2); border-color: var(--accent2); }
+.btn-danger { background: var(--red-bg); color: var(--red); border-color: rgba(224,92,92,0.2); }
+.btn-danger:hover { background: rgba(224,92,92,0.2); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+/* CARDS */
+.metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
+.metric-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  position: relative;
+  overflow: hidden;
+}
+.metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.metric-card.green::before { background: var(--green); }
+.metric-card.red::before { background: var(--red); }
+.metric-card.amber::before { background: var(--amber); }
+.metric-card.blue::before { background: var(--blue); }
+.metric-card .m-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+.metric-card .m-value { font-size: 26px; font-weight: 300; }
+.metric-card.green .m-value { color: var(--green); }
+.metric-card.red .m-value { color: var(--red); }
+.metric-card.amber .m-value { color: var(--amber); }
+.metric-card.blue .m-value { color: var(--blue); }
+.metric-card .m-icon { position: absolute; right: 1rem; top: 1rem; font-size: 28px; opacity: 0.12; }
+
+/* TABLE */
+.table-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.table-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.table-card-title { font-size: 14px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.table-card-title i { font-size: 16px; color: var(--accent); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  padding: 9px 1rem;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+}
+td { padding: 10px 1rem; border-bottom: 1px solid var(--border); color: var(--text2); font-size: 13px; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--bg3); color: var(--text); }
+.td-name { color: var(--text); font-weight: 500; }
+.td-actions { display: flex; gap: 6px; }
+
+/* BADGES */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.badge-green { background: var(--green-bg); color: var(--green); }
+.badge-red { background: var(--red-bg); color: var(--red); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); }
+.badge-blue { background: var(--blue-bg); color: var(--blue); }
+.badge-gray { background: var(--bg4); color: var(--text3); }
+
+/* FORMS */
+.form-section {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.form-section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.form-grid { display: grid; gap: 1rem; }
+.form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+.form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-grid.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; }
+.form-group input,
+.form-group select,
+.form-group textarea {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 13.5px;
+  padding: 8px 11px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus { border-color: var(--accent); }
+.form-group select option { background: var(--bg3); }
+.form-group textarea { resize: vertical; min-height: 80px; }
+.form-actions { display: flex; gap: 8px; margin-top: 0.5rem; }
+
+/* MODAL */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  width: 90%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: modalIn 0.2s ease;
+}
+@keyframes modalIn { from { opacity: 0; transform: translateY(-12px) scale(0.98); } to { opacity: 1; transform: none; } }
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.modal-title { font-family: var(--font-serif); font-size: 20px; }
+.modal-close { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 20px; padding: 4px; border-radius: 4px; }
+.modal-close:hover { color: var(--text); background: var(--bg4); }
+.modal-body { padding: 1.5rem; }
+.modal-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+
+/* SECTION PAGES */
+.page { display: none; }
+.page.active { display: block; }
+
+/* DASHBOARD */
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+/* CAIXA */
+.caixa-layout { display: grid; grid-template-columns: 1fr 380px; gap: 1.5rem; }
+.caixa-panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.caixa-panel-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.caixa-panel-header i { color: var(--accent); }
+.caixa-row {
+  display: flex;
+  align-items: center;
+  padding: 10px 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.caixa-row:last-child { border-bottom: none; }
+.caixa-row-label { flex: 1; font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 8px; }
+.caixa-row-label i { font-size: 15px; }
+.caixa-row-input {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 13px;
+  font-family: var(--font-sans);
+  padding: 5px 9px;
+  width: 130px;
+  text-align: right;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.caixa-row-input:focus { border-color: var(--accent); }
+.caixa-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  background: var(--bg3);
+  border-top: 1px solid var(--border2);
+}
+.caixa-total-label { font-size: 12px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; }
+.caixa-total-value { font-size: 22px; font-weight: 300; }
+.resultado-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.resultado-main {
+  padding: 2rem;
+  text-align: center;
+}
+.resultado-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+.resultado-value { font-family: var(--font-serif); font-size: 42px; }
+.resultado-value.positive { color: var(--green); }
+.resultado-value.negative { color: var(--red); }
+.resultado-details { border-top: 1px solid var(--border); }
+.resultado-detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 1.25rem;
+  font-size: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.resultado-detail-row:last-child { border-bottom: none; }
+.resultado-detail-row .r-label { color: var(--text3); }
+.resultado-detail-row .r-val { font-weight: 500; }
+
+/* NF ITEMS TABLE */
+.nf-items-table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+.nf-items-table th { background: var(--bg3); padding: 7px 10px; font-size: 11px; color: var(--text3); text-align: left; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.06em; }
+.nf-items-table td { padding: 5px 6px; border-bottom: 1px solid var(--border); }
+.nf-items-table td input,
+.nf-items-table td select {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 13px;
+  padding: 5px 8px;
+  width: 100%;
+  font-family: var(--font-sans);
+  outline: none;
+}
+.nf-items-table td input:focus,
+.nf-items-table td select:focus { border-color: var(--accent); }
+
+/* ESTOQUE FILTERS */
+.filters-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+.filter-btn {
+  padding: 5px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--border2);
+  background: var(--bg2);
+  color: var(--text3);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.filter-btn:hover { color: var(--text); border-color: var(--border2); }
+.filter-btn.active { background: var(--accent-bg); color: var(--accent); border-color: rgba(201,169,110,0.3); }
+.search-input {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 7px 12px;
+  font-size: 13px;
+  font-family: var(--font-sans);
+  outline: none;
+  min-width: 220px;
+}
+.search-input:focus { border-color: var(--accent); }
+
+/* TOAST */
+.toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: toastIn 0.25s ease;
+  min-width: 260px;
+}
+.toast.success { border-left: 3px solid var(--green); }
+.toast.error { border-left: 3px solid var(--red); }
+@keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* EMPTY */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text3);
+}
+.empty-state i { font-size: 36px; margin-bottom: 0.5rem; display: block; }
+.empty-state p { font-size: 13px; }
+
+/* SECTION HEADER */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+.section-header h2 { font-family: var(--font-serif); font-size: 18px; color: var(--text2); }
+
+/* DIVIDER */
+.divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+/* PRINT */
+@media print {
+  .sidebar, .topbar, .topbar-actions, .btn, .td-actions { display: none !important; }
+  .main { margin-left: 0; }
+  .content { padding: 1rem; }
+  body { background: white; color: black; }
+  .metric-card, .table-card, .caixa-panel, .resultado-card { background: white !important; border: 1px solid #ccc !important; break-inside: avoid; }
+  .m-value, .resultado-value { color: black !important; }
+}
+
+/* ========== HAMBURGER BUTTON ========== */
+.hamburger {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text2);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  font-size: 22px;
+  line-height: 1;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+.hamburger:hover { color: var(--text); background: var(--bg3); }
+
+/* Sidebar overlay (mobile) */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 99;
+  backdrop-filter: blur(2px);
+}
+.sidebar-overlay.open { display: block; }
+
+/* ========== TABLET (≤ 1024px) ========== */
+@media (max-width: 1024px) {
+  :root { --sidebar-w: 200px; }
+
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .dash-grid { grid-template-columns: 1fr; }
+  .caixa-layout { grid-template-columns: 1fr; }
+
+  .form-grid.cols-3 { grid-template-columns: 1fr 1fr; }
+  .form-grid.cols-4 { grid-template-columns: 1fr 1fr; }
+
+  .content { padding: 1.25rem; }
+  .topbar { padding: 0 1.25rem; }
+}
+
+/* ========== MOBILE (≤ 768px) ========== */
+@media (max-width: 768px) {
+  /* Show hamburger */
+  .hamburger { display: flex; align-items: center; justify-content: center; }
+
+  /* Sidebar becomes off-canvas drawer */
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    z-index: 200;
+    width: 260px;
+  }
+  .sidebar.open { transform: translateX(0); }
+
+  /* Main takes full width */
+  .main { margin-left: 0; }
+
+  /* Topbar */
+  .topbar { padding: 0 1rem; height: 56px; }
+  .topbar-title { font-size: 18px; }
+  .topbar-actions { gap: 5px; }
+  /* Hide text labels in topbar buttons on mobile, keep icons */
+  .topbar-actions .btn span { display: none; }
+  .topbar-actions .btn { padding: 7px 10px; }
+
+  /* Content */
+  .content { padding: 1rem; }
+
+  /* Metrics: 2 columns */
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+  .metric-card .m-value { font-size: 20px; }
+  .metric-card .m-label { font-size: 10px; }
+  .metric-card .m-icon { font-size: 22px; }
+  .metric-card { padding: 1rem; }
+
+  /* Grids collapse */
+  .dash-grid { grid-template-columns: 1fr; gap: 1rem; }
+  .caixa-layout { grid-template-columns: 1fr; gap: 1rem; }
+  .form-grid.cols-2,
+  .form-grid.cols-3,
+  .form-grid.cols-4 { grid-template-columns: 1fr; }
+
+  /* Resultado */
+  .resultado-value { font-size: 30px; }
+  .resultado-main { padding: 1.25rem; }
+
+  /* Caixa row input full width on very small */
+  .caixa-row { flex-wrap: wrap; gap: 6px; }
+  .caixa-row-input { width: 100%; text-align: left; }
+
+  /* Tables: horizontal scroll */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { min-width: 480px; }
+
+  /* Table card header stacks */
+  .table-card-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .table-card-header .search-input { width: 100%; min-width: unset; }
+  .table-card-header > div { width: 100%; }
+  .table-card-header > div input { width: 100%; min-width: unset; }
+
+  /* Filters bar scrolls horizontally */
+  .filters-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+  .filter-btn { flex-shrink: 0; }
+  .search-input { min-width: 100%; }
+
+  /* Buttons */
+  .btn { padding: 8px 12px; font-size: 12px; }
+  .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+  /* Modal */
+  .modal { width: 96%; max-height: 92vh; margin: auto; }
+  .modal-body { padding: 1rem; }
+  .modal-header { padding: 1rem; }
+  .modal-footer { padding: 0.75rem 1rem; flex-wrap: wrap; }
+
+  /* Form section */
+  .form-section { padding: 1rem; }
+
+  /* Section date bar in caixa page */
+  #page-caixa > div:first-child { flex-direction: column; align-items: flex-start; }
+
+  /* NF scan area */
+  .nf-scan-area { padding: 1.5rem 1rem; }
+
+  /* Toast */
+  .toast-container { right: 0.75rem; left: 0.75rem; bottom: 1rem; }
+  .toast { min-width: unset; width: 100%; }
+
+  /* Nav items larger tap targets */
+  .nav-item { padding: 12px 1.25rem; font-size: 14px; }
+  .nav-item i { font-size: 19px; }
+}
+
+/* ========== SMALL MOBILE (≤ 420px) ========== */
+@media (max-width: 420px) {
+  .metrics-grid { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .metric-card .m-value { font-size: 18px; }
+  .topbar-title { font-size: 16px; }
+  /* Hide some topbar buttons entirely if too many */
+  .topbar-actions .btn-hide-xs { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR OVERLAY (mobile) -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <span class="brand-name">BarManager</span>
+    <span class="brand-sub">Gestão Interna</span>
+  </div>
+  <nav class="nav">
+    <div class="nav-section-label">Principal</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><i class="ti ti-home"></i> Início</div>
+    <div class="nav-section-label">Operações</div>
+    <div class="nav-item" onclick="showPage('nf',this)"><i class="ti ti-file-invoice"></i> Notas Fiscais</div>
+    <div class="nav-item" id="nav-estoque" onclick="showPage('estoque',this)"><i class="ti ti-box"></i> Estoque</div>
+    <div class="nav-item" onclick="showPage('fornecedores',this)"><i class="ti ti-truck"></i> Fornecedores</div>
+    <div class="nav-section-label">Financeiro</div>
+    <div class="nav-item" onclick="showPage('caixa',this)"><i class="ti ti-report-money"></i> Fechamento de Caixa</div>
+    <div class="nav-item" onclick="showPage('historico',this)"><i class="ti ti-history"></i> Histórico</div>
+    <div class="nav-section-label">Config</div>
+    <div class="nav-item" onclick="showPage('config',this)"><i class="ti ti-settings"></i> Configurações</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-date">
+      <strong id="sidebar-date"></strong>
+      Versão 1.0 · BarManager
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:4px;min-width:0;">
+      <button class="hamburger" id="hamburger-btn" onclick="toggleSidebar()" aria-label="Menu">
+        <i class="ti ti-menu-2"></i>
+      </button>
+      <span class="topbar-title" id="page-title">Início</span>
+    </div>
+    <div class="topbar-actions" id="topbar-actions"></div>
+  </header>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="metrics-grid" id="dash-metrics"></div>
+      <div class="dash-grid">
+        <div>
+          <div class="table-card">
+            <div class="table-card-header">
+              <span class="table-card-title"><i class="ti ti-alert-triangle"></i> Alertas de Estoque</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Produto</th><th>Categoria</th><th>Qtd.</th><th>Status</th></tr></thead>
+                <tbody id="dash-estoque-alerts"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="table-card">
+            <div class="table-card-header">
+              <span class="table-card-title"><i class="ti ti-file-invoice"></i> Últimas Notas Fiscais</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Fornecedor</th><th>Data</th><th>Valor</th></tr></thead>
+                <tbody id="dash-nf-recent"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-card-header">
+              <span class="table-card-title"><i class="ti ti-cash"></i> Últimos Caixas</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Data</th><th>Entradas</th><th>Resultado</th></tr></thead>
+                <tbody id="dash-caixa-recent"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTAS FISCAIS -->
+    <div class="page" id="page-nf">
+      <div class="table-card">
+        <div class="table-card-header">
+          <span class="table-card-title"><i class="ti ti-file-invoice"></i> Notas Fiscais Registradas</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input class="search-input" placeholder="Buscar notas..." oninput="filterNF(this.value)" style="min-width:180px;">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nº NF</th><th>Fornecedor</th><th>Entrada</th><th>Emissão</th><th>Natureza</th><th>Categoria</th><th>Itens</th><th>Impostos</th><th>Total</th><th>Ações</th></tr></thead>
+            <tbody id="nf-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ESTOQUE -->
+    <div class="page" id="page-estoque">
+      <div class="filters-bar">
+        <input class="search-input" placeholder="Buscar produto..." oninput="filterEstoque(this.value)">
+        <button class="filter-btn active" onclick="setEstoqueFilter('todos',this)">Todos</button>
+        <button class="filter-btn" onclick="setEstoqueFilter('Cervejas',this)">Cervejas</button>
+        <button class="filter-btn" onclick="setEstoqueFilter('Destilados',this)">Destilados</button>
+        <button class="filter-btn" onclick="setEstoqueFilter('Não-Alcoólicos',this)">Não-Alcoólicos</button>
+        <button class="filter-btn" onclick="setEstoqueFilter('Ingredientes',this)">Ingredientes</button>
+        <button class="filter-btn" onclick="setEstoqueFilter('Insumos',this)">Insumos</button>
+        <button class="filter-btn" onclick="setEstoqueFilter('Outros',this)">Outros</button>
+        <button class="filter-btn" onclick="setEstoqueFilter('alerta',this)" style="color:var(--amber)"><i class="ti ti-alert-triangle" style="font-size:12px"></i> Em alerta</button>
+      </div>
+      <div class="table-card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Produto</th><th>Categoria</th><th>Fornecedor</th><th>Qtd. Atual</th><th>Mínimo</th><th>Custo Unit.</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="estoque-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORNECEDORES -->
+    <div class="page" id="page-fornecedores">
+      <div class="table-card">
+        <div class="table-card-header">
+          <span class="table-card-title"><i class="ti ti-truck"></i> Fornecedores</span>
+          <input class="search-input" placeholder="Buscar fornecedor..." oninput="filterFornecedores(this.value)" style="min-width:180px;">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nome</th><th>Categorias</th><th>Contato</th><th>CNPJ</th><th>Total Comprado</th><th>Última Compra</th><th>Ações</th></tr></thead>
+            <tbody id="fornecedores-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAIXA -->
+    <div class="page" id="page-caixa">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;flex-wrap:wrap;">
+        <div class="form-group" style="flex-direction:row;align-items:center;gap:8px;">
+          <label style="font-size:12px;color:var(--text3);white-space:nowrap;text-transform:uppercase;letter-spacing:0.08em;">Data:</label>
+          <input type="date" id="caixa-date" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);padding:7px 11px;font-size:13px;font-family:var(--font-sans);outline:none;" oninput="loadCaixaForDate(this.value)">
+        </div>
+        <button class="btn" onclick="saveCaixa()"><i class="ti ti-device-floppy"></i> Salvar caixa</button>
+        <button class="btn" onclick="window.print()"><i class="ti ti-printer"></i> Imprimir</button>
+        <button class="btn btn-primary" onclick="exportCaixaCSV()"><i class="ti ti-download"></i> Exportar CSV</button>
+      </div>
+      <div class="caixa-layout">
+        <div>
+          <div class="caixa-panel" style="margin-bottom:1rem;">
+            <div class="caixa-panel-header"><i class="ti ti-trending-up"></i> Entradas — Vendas</div>
+            <div class="caixa-row">
+              <span class="caixa-row-label"><i class="ti ti-credit-card" style="color:var(--blue)"></i> Débito</span>
+              <input class="caixa-row-input" type="number" id="cx-debito" placeholder="0.00" oninput="updateCaixaTotals()">
+            </div>
+            <div class="caixa-row">
+              <span class="caixa-row-label"><i class="ti ti-credit-card" style="color:var(--accent)"></i> Crédito</span>
+              <input class="caixa-row-input" type="number" id="cx-credito" placeholder="0.00" oninput="updateCaixaTotals()">
+            </div>
+            <div class="caixa-row">
+              <span class="caixa-row-label"><i class="ti ti-qrcode" style="color:var(--green)"></i> PIX</span>
+              <input class="caixa-row-input" type="number" id="cx-pix" placeholder="0.00" oninput="updateCaixaTotals()">
+            </div>
+            <div class="caixa-row">
+              <span class="caixa-row-label"><i class="ti ti-cash" style="color:var(--text2)"></i> Dinheiro</span>
+              <input class="caixa-row-input" type="number" id="cx-dinheiro" placeholder="0.00" oninput="updateCaixaTotals()">
+            </div>
+            <div class="caixa-row">
+              <span class="caixa-row-label"><i class="ti ti-plus" style="color:var(--text3)"></i> Outros</span>
+              <input class="caixa-row-input" type="number" id="cx-outros-entrada" placeholder="0.00" oninput="updateCaixaTotals()">
+            </div>
+            <div class="caixa-total">
+              <span class="caixa-total-label">Total de entradas</span>
+              <span class="caixa-total-value" id="cx-total-entrada" style="color:var(--green)">R$ 0,00</span>
+            </div>
+          </div>
+          <div class="caixa-panel">
+            <div class="caixa-panel-header"><i class="ti ti-trending-down"></i> Saídas — Custos</div>
+            <div class="caixa-row">
+              <span class="caixa-row-label"><i class="ti ti-file-invoice" style="color:var(--red)"></i> Compras / NF do dia</span>
+              <input class="caixa-row-input" type="number" id="cx-compras" placeholder="0.00" oninput="updateCaixaTotals()">
+            </div>
+            <div class="caixa-row">
+              <span class="caixa-row-label"><i class="ti ti-users" style="color:var(--text2)"></i> Folha / Salários</span>
+              <input class="caixa-row-input" type="number" id="cx-salarios" placeholder="0.00" oninput="updateCaixaTotals()">
+            </div>
+            <div class="caixa-row">
+              <span class="caixa-row-label"><i class="ti ti-bolt" style="color:var(--amber)"></i> Energia / Água / Gás</span>
+              <input class="caixa-row-input" type="number" id="cx-utilidades" placeholder="0.00" oninput="updateCaixaTotals()">
+            </div>
+            <div class="caixa-row">
+              <span class="caixa-row-label"><i class="ti ti-minus" style="color:var(--text3)"></i> Outros custos</span>
+              <input class="caixa-row-input" type="number" id="cx-outros-saida" placeholder="0.00" oninput="updateCaixaTotals()">
+            </div>
+            <div class="caixa-total">
+              <span class="caixa-total-label">Total de saídas</span>
+              <span class="caixa-total-value" id="cx-total-saida" style="color:var(--red)">R$ 0,00</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="resultado-card">
+            <div class="resultado-main">
+              <div class="resultado-label">Resultado do dia</div>
+              <div class="resultado-value positive" id="cx-resultado">R$ 0,00</div>
+            </div>
+            <div class="resultado-details">
+              <div class="resultado-detail-row"><span class="r-label">Total entradas</span><span class="r-val" id="cx-r-entrada" style="color:var(--green)">R$ 0,00</span></div>
+              <div class="resultado-detail-row"><span class="r-label">Total saídas</span><span class="r-val" id="cx-r-saida" style="color:var(--red)">R$ 0,00</span></div>
+              <div class="resultado-detail-row"><span class="r-label">Margem</span><span class="r-val" id="cx-margem">0%</span></div>
+              <div class="resultado-detail-row"><span class="r-label">Débito</span><span class="r-val" id="cx-r-debito">R$ 0,00</span></div>
+              <div class="resultado-detail-row"><span class="r-label">Crédito</span><span class="r-val" id="cx-r-credito">R$ 0,00</span></div>
+              <div class="resultado-detail-row"><span class="r-label">PIX</span><span class="r-val" id="cx-r-pix">R$ 0,00</span></div>
+              <div class="resultado-detail-row"><span class="r-label">Dinheiro</span><span class="r-val" id="cx-r-dinheiro">R$ 0,00</span></div>
+            </div>
+          </div>
+          <div style="margin-top:1rem;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;">
+            <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem;">Observações do dia</div>
+            <textarea id="cx-obs" placeholder="Anotações, eventos especiais, ocorrências..." style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);padding:10px;font-size:13px;font-family:var(--font-sans);outline:none;resize:vertical;min-height:90px;"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTÓRICO DE CAIXAS -->
+    <div class="page" id="page-historico">
+      <div class="table-card">
+        <div class="table-card-header">
+          <span class="table-card-title"><i class="ti ti-history"></i> Histórico de Fechamentos</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Data</th><th>Débito</th><th>Crédito</th><th>PIX</th><th>Dinheiro</th><th>Total Entradas</th><th>Total Saídas</th><th>Resultado</th><th>Ações</th></tr></thead>
+            <tbody id="historico-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIG -->
+    <div class="page" id="page-config">
+      <div class="form-section">
+        <div class="form-section-title"><i class="ti ti-building-store"></i> Dados do Estabelecimento</div>
+        <div class="form-grid cols-2">
+          <div class="form-group"><label>Nome do bar</label><input type="text" id="cfg-nome" placeholder="Nome do seu bar"></div>
+          <div class="form-group"><label>CNPJ</label><input type="text" id="cfg-cnpj" placeholder="00.000.000/0001-00"></div>
+          <div class="form-group"><label>Responsável</label><input type="text" id="cfg-responsavel" placeholder="Nome do dono/gerente"></div>
+          <div class="form-group"><label>Telefone</label><input type="text" id="cfg-telefone" placeholder="(11) 99999-9999"></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary" onclick="saveConfig()"><i class="ti ti-device-floppy"></i> Salvar configurações</button></div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title"><i class="ti ti-robot"></i> Leitura de NF por IA</div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:1rem;">
+          Para usar o preenchimento automático de notas fiscais por foto, é necessária uma chave de API do Google AI Studio (Gemini).<br>
+          Obtenha gratuitamente em <strong style="color:var(--accent)">aistudio.google.com → Get API Key</strong>. A chave fica salva apenas no seu navegador.
+        </p>
+        <div class="form-grid cols-2" style="margin-bottom:1rem;">
+          <div class="form-group" style="grid-column:span 2">
+            <label>Chave de API Anthropic</label>
+            <div style="display:flex;gap:8px;">
+              <input type="password" id="cfg-apikey" placeholder="AIza..." style="flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-size:13px;padding:8px 11px;outline:none;">
+              <button class="btn" onclick="toggleApiKeyVisibility()"><i class="ti ti-eye" id="apikey-eye-icon"></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="saveApiKey()"><i class="ti ti-device-floppy"></i> Salvar chave</button>
+          <button class="btn btn-danger" onclick="clearApiKey()"><i class="ti ti-trash"></i> Remover chave</button>
+        </div>
+        <div id="apikey-status" style="margin-top:0.75rem;font-size:12px;"></div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title"><i class="ti ti-database"></i> Dados</div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:1rem;">Exportar todos os dados do sistema ou limpar para começar do zero.</p>
+        <div class="form-actions">
+          <button class="btn" onclick="exportAllData()"><i class="ti ti-download"></i> Exportar tudo (JSON)</button>
+          <button class="btn btn-danger" onclick="confirmReset()"><i class="ti ti-trash"></i> Limpar todos os dados</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- MODAIS -->
+<!-- Modal NF -->
+<div class="modal-overlay" id="modal-nf">
+  <div class="modal" style="max-width:780px;">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-nf-title">Nova Nota Fiscal</span>
+      <button class="modal-close" onclick="closeModal('modal-nf')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <!-- AI Scan Area -->
+      <div id="nf-scan-area" style="border:2px dashed var(--border2);border-radius:var(--radius);padding:1.25rem;margin-bottom:1.25rem;text-align:center;transition:border-color 0.2s;cursor:pointer;position:relative;" onclick="document.getElementById('nf-foto-input').click()" ondragover="event.preventDefault();this.style.borderColor='var(--accent)'" ondragleave="this.style.borderColor='var(--border2)'" ondrop="handleNFDrop(event)">
+        <input type="file" id="nf-foto-input" accept="image/*" style="display:none" onchange="scanNFFromFile(this.files[0])">
+        <div id="nf-scan-idle">
+          <i class="ti ti-camera" style="font-size:28px;color:var(--accent);display:block;margin-bottom:6px;"></i>
+          <div style="font-size:13px;font-weight:500;color:var(--text2)">Escanear nota fiscal com IA</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px;">Clique ou arraste uma foto da nota — o app preenche os campos automaticamente</div>
+        </div>
+        <div id="nf-scan-loading" style="display:none;">
+          <i class="ti ti-loader-2" style="font-size:28px;color:var(--accent);display:block;margin-bottom:6px;animation:spin 1s linear infinite;"></i>
+          <div style="font-size:13px;color:var(--text2)">Lendo nota fiscal com IA...</div>
+        </div>
+        <div id="nf-scan-preview" style="display:none;align-items:center;gap:12px;text-align:left;">
+          <img id="nf-scan-img" style="width:80px;height:80px;object-fit:cover;border-radius:6px;border:1px solid var(--border2);">
+          <div>
+            <div style="font-size:13px;font-weight:500;color:var(--green)"><i class="ti ti-check"></i> Nota lida com sucesso!</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:2px;">Verifique os campos abaixo e ajuste se necessário</div>
+            <button class="btn btn-sm" style="margin-top:6px;" onclick="event.stopPropagation();resetNFScan()"><i class="ti ti-refresh"></i> Nova foto</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-grid cols-3" style="margin-bottom:1rem;">
+        <div class="form-group"><label>Número da NF</label><input type="text" id="nf-numero" placeholder="NF-000001"></div>
+        <div class="form-group"><label>Data de entrada</label><input type="date" id="nf-data"></div>
+        <div class="form-group"><label>Data de emissão</label><input type="date" id="nf-emissao"></div>
+        <div class="form-group"><label>Categoria</label>
+          <select id="nf-categoria">
+            <option>Cervejas</option><option>Destilados</option><option>Não-Alcoólicos</option>
+            <option>Ingredientes</option><option>Insumos</option><option>Outros</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column:span 2"><label>Fornecedor</label>
+          <select id="nf-fornecedor"><option value="">Selecionar fornecedor...</option></select>
+        </div>
+        <div class="form-group" style="grid-column:span 3"><label>Natureza da operação</label><input type="text" id="nf-natureza" placeholder="Ex: Compra de mercadoria para revenda, Aquisição de insumos..."></div>
+        <div class="form-group"><label>Valor dos impostos (R$)</label><input type="number" id="nf-impostos" placeholder="0.00" step="0.01" oninput="updateNFTotal()"></div>
+        <div class="form-group"><label>Tipo de imposto</label><select id="nf-tipo-imposto"><option value="">Selecionar...</option><option>ICMS</option><option>PIS/COFINS</option><option>IPI</option><option>ISS</option><option>ICMS + PIS/COFINS</option><option>Outros</option></select></div>
+        <div class="form-group"><label>Observações</label><input type="text" id="nf-obs" placeholder="Opcional"></div>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Itens da Nota</div>
+      <table class="nf-items-table" id="nf-items-table">
+        <thead><tr><th style="width:35%">Produto</th><th style="width:12%">Qtd.</th><th style="width:10%">Un.</th><th style="width:20%">Vlr. Unit. (R$)</th><th style="width:15%">Total</th><th style="width:8%"></th></tr></thead>
+        <tbody id="nf-items-tbody"></tbody>
+      </table>
+      <button class="btn btn-sm" style="margin-top:8px;" onclick="addNFItem()"><i class="ti ti-plus"></i> Adicionar item</button>
+      <div style="display:flex;justify-content:flex-end;gap:1.5rem;margin-top:12px;font-size:13px;color:var(--text2);align-items:center;flex-wrap:wrap;">
+        <span>Subtotal produtos: <strong id="nf-subtotal-display" style="color:var(--text)">R$ 0,00</strong></span>
+        <span>Impostos: <strong id="nf-impostos-display" style="color:var(--amber)">R$ 0,00</strong></span>
+        <span style="font-size:15px;font-weight:500;color:var(--accent)">Total NF: <span id="nf-total-display" style="margin-left:4px;">R$ 0,00</span></span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-nf')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveNF()"><i class="ti ti-check"></i> Salvar nota fiscal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Produto (Estoque) -->
+<div class="modal-overlay" id="modal-produto">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-produto-title">Novo Produto</span>
+      <button class="modal-close" onclick="closeModal('modal-produto')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid cols-2">
+        <div class="form-group" style="grid-column:span 2"><label>Nome do produto</label><input type="text" id="prod-nome" placeholder="Ex: Heineken 600ml"></div>
+        <div class="form-group"><label>Categoria</label>
+          <select id="prod-categoria">
+            <option>Cervejas</option><option>Destilados</option><option>Não-Alcoólicos</option>
+            <option>Ingredientes</option><option>Insumos</option><option>Outros</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Fornecedor</label>
+          <select id="prod-fornecedor"><option value="">Nenhum</option></select>
+        </div>
+        <div class="form-group"><label>Quantidade atual</label><input type="number" id="prod-qtd" placeholder="0" min="0"></div>
+        <div class="form-group"><label>Unidade</label>
+          <select id="prod-unidade"><option>un</option><option>kg</option><option>lt</option><option>cx</option><option>ml</option><option>g</option></select>
+        </div>
+        <div class="form-group"><label>Estoque mínimo</label><input type="number" id="prod-min" placeholder="0" min="0"></div>
+        <div class="form-group"><label>Custo unitário (R$)</label><input type="number" id="prod-custo" placeholder="0.00" step="0.01"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-produto')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveProduto()"><i class="ti ti-check"></i> Salvar produto</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Fornecedor -->
+<div class="modal-overlay" id="modal-fornecedor">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-fornecedor-title">Novo Fornecedor</span>
+      <button class="modal-close" onclick="closeModal('modal-fornecedor')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid cols-2">
+        <div class="form-group" style="grid-column:span 2"><label>Nome</label><input type="text" id="forn-nome" placeholder="Nome do fornecedor"></div>
+        <div class="form-group"><label>Contato / Telefone</label><input type="text" id="forn-contato" placeholder="(11) 99999-9999"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="forn-email" placeholder="email@fornecedor.com"></div>
+        <div class="form-group"><label>CNPJ</label><input type="text" id="forn-cnpj" placeholder="00.000.000/0001-00"></div>
+        <div class="form-group"><label>Categorias fornecidas</label><input type="text" id="forn-categorias" placeholder="Ex: Cervejas, Destilados"></div>
+        <div class="form-group" style="grid-column:span 2"><label>Observações</label><textarea id="forn-obs" placeholder="Condições de pagamento, prazo de entrega..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-fornecedor')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveFornecedor()"><i class="ti ti-check"></i> Salvar fornecedor</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ajuste de Estoque -->
+<div class="modal-overlay" id="modal-ajuste">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <span class="modal-title">Ajustar Estoque</span>
+      <button class="modal-close" onclick="closeModal('modal-ajuste')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div id="ajuste-prod-info" style="font-size:14px;font-weight:500;color:var(--accent);margin-bottom:1rem;"></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Operação</label>
+          <select id="ajuste-op">
+            <option value="add">Adicionar ao estoque</option>
+            <option value="sub">Retirar do estoque</option>
+            <option value="set">Definir valor absoluto</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Quantidade</label><input type="number" id="ajuste-qtd" placeholder="0" min="0"></div>
+        <div class="form-group"><label>Motivo (opcional)</label><input type="text" id="ajuste-motivo" placeholder="Ex: Inventário, quebra..."></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-ajuste')">Cancelar</button>
+      <button class="btn btn-primary" onclick="aplicarAjuste()"><i class="ti ti-check"></i> Aplicar ajuste</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ===== DATA LAYER =====
+const DB = {
+  get(key, def=[]) { try { return JSON.parse(localStorage.getItem('bm_'+key)) ?? def; } catch { return def; } },
+  set(key, val) { localStorage.setItem('bm_'+key, JSON.stringify(val)); },
+};
+
+// ===== SEED DATA =====
+function seedIfEmpty() {
+  if (DB.get('seeded', false)) return;
+  DB.set('fornecedores', [
+    { id: uid(), nome: 'BeerPrime Distribuidora', contato: '(11) 98888-1234', email: 'vendas@beerprime.com', cnpj: '12.345.678/0001-90', categorias: 'Cervejas, Destilados', obs: 'Pagamento em 30 dias', totalComprado: 4820, ultimaCompra: '2026-05-05' },
+    { id: uid(), nome: 'Ambev', contato: '(11) 3000-0000', email: 'distribuicao@ambev.com', cnpj: '07.526.557/0001-00', categorias: 'Cervejas', obs: '', totalComprado: 9200, ultimaCompra: '2026-05-01' },
+    { id: uid(), nome: 'Hortifruti SP', contato: '(11) 96666-3344', email: 'pedidos@hortifrutisp.com', cnpj: '98.765.432/0001-10', categorias: 'Ingredientes', obs: 'Entrega terças e sextas', totalComprado: 420, ultimaCompra: '2026-04-28' },
+    { id: uid(), nome: 'Gelo Express', contato: '(11) 95555-2233', email: '', cnpj: '', categorias: 'Insumos', obs: '', totalComprado: 280, ultimaCompra: '2026-05-06' },
+  ]);
+  const forns = DB.get('fornecedores');
+  DB.set('estoque', [
+    { id: uid(), nome: 'Skol Lata 350ml', categoria: 'Cervejas', fornecedorId: forns[1].id, qtd: 144, unidade: 'un', min: 24, custo: 2.50 },
+    { id: uid(), nome: 'Heineken 600ml', categoria: 'Cervejas', fornecedorId: forns[0].id, qtd: 6, unidade: 'un', min: 12, custo: 6.80 },
+    { id: uid(), nome: 'Vodka Absolut 1L', categoria: 'Destilados', fornecedorId: forns[0].id, qtd: 8, unidade: 'un', min: 4, custo: 62.00 },
+    { id: uid(), nome: 'Coca-Cola 2L', categoria: 'Não-Alcoólicos', fornecedorId: '', qtd: 30, unidade: 'un', min: 12, custo: 7.50 },
+    { id: uid(), nome: 'Limão (kg)', categoria: 'Ingredientes', fornecedorId: forns[2].id, qtd: 0, unidade: 'kg', min: 2, custo: 5.00 },
+    { id: uid(), nome: 'Gelo 5kg', categoria: 'Insumos', fornecedorId: forns[3].id, qtd: 2, unidade: 'un', min: 5, custo: 8.00 },
+    { id: uid(), nome: 'Chopp Brahma (barril 30L)', categoria: 'Cervejas', fornecedorId: forns[1].id, qtd: 3, unidade: 'un', min: 2, custo: 180.00 },
+    { id: uid(), nome: 'Whisky Jack Daniel\'s 1L', categoria: 'Destilados', fornecedorId: forns[0].id, qtd: 5, unidade: 'un', min: 2, custo: 110.00 },
+  ]);
+  DB.set('nf', [
+    { id: uid(), numero: 'NF-000001', fornecedorId: forns[0].id, data: '2026-05-05', categoria: 'Cervejas', itens: [{produto:'Heineken 600ml',qtd:24,unidade:'un',valorUnit:6.80,total:163.20},{produto:'Vodka Absolut 1L',qtd:4,unidade:'un',valorUnit:62.00,total:248.00}], total: 411.20, obs: '' },
+    { id: uid(), numero: 'NF-000002', fornecedorId: forns[1].id, data: '2026-05-01', categoria: 'Cervejas', itens: [{produto:'Skol Lata 350ml',qtd:144,unidade:'un',valorUnit:2.50,total:360.00}], total: 360.00, obs: '' },
+  ]);
+  DB.set('caixas', [
+    { data: '2026-05-06', debito: 1100, credito: 850, pix: 540, dinheiro: 0, outrosEntrada: 0, compras: 411.20, salarios: 0, utilidades: 0, outrosSaida: 80, obs: 'Dia de jogo, movimento alto.' },
+    { data: '2026-05-05', debito: 920, credito: 640, pix: 380, dinheiro: 60, outrosEntrada: 0, compras: 360, salarios: 0, utilidades: 150, outrosSaida: 0, obs: '' },
+  ]);
+  DB.set('config', { nome: 'Meu Bar', cnpj: '', responsavel: '', telefone: '' });
+  DB.set('seeded', true);
+}
+
+// ===== UTILS =====
+let _editId = null;
+let _ajusteId = null;
+let _estoqueFilter = 'todos';
+let _estoqueBusca = '';
+let _nfBusca = '';
+let _fornBusca = '';
+
+function uid() { return Math.random().toString(36).substr(2,9); }
+function brl(v) { return 'R$ ' + Number(v||0).toLocaleString('pt-BR', {minimumFractionDigits:2,maximumFractionDigits:2}); }
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function toast(msg, type='success') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<i class="ti ti-${type==='success'?'check':'x'}"></i> ${msg}`;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+function showModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(el) el.classList.add('active');
+  const titles = { dashboard:'Início', nf:'Notas Fiscais', estoque:'Estoque', fornecedores:'Fornecedores', caixa:'Fechamento de Caixa', historico:'Histórico', config:'Configurações' };
+  document.getElementById('page-title').textContent = titles[name]||name;
+  renderTopbarActions(name);
+  if(name==='dashboard') renderDashboard();
+  if(name==='nf') renderNF();
+  if(name==='estoque') renderEstoque();
+  if(name==='fornecedores') renderFornecedores();
+  if(name==='caixa') initCaixa();
+  if(name==='historico') renderHistorico();
+  if(name==='config') loadConfig();
+}
+
+function renderTopbarActions(name) {
+  const el = document.getElementById('topbar-actions');
+  const btns = {
+    dashboard: '',
+    nf: `<button class="btn btn-primary" onclick="openNewNF()"><i class="ti ti-plus"></i> Nova NF</button>`,
+    estoque: `<button class="btn btn-primary" onclick="openNewProduto()"><i class="ti ti-plus"></i> Novo Produto</button>`,
+    fornecedores: `<button class="btn btn-primary" onclick="openNewFornecedor()"><i class="ti ti-plus"></i> Novo Fornecedor</button>`,
+    caixa: '',
+    historico: '',
+    config: '',
+  };
+  el.innerHTML = btns[name]||'';
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const estoque = DB.get('estoque');
+  const nfs = DB.get('nf');
+  const caixas = DB.get('caixas');
+  const todayCaixa = caixas.find(c => c.data === today()) || {};
+  const totalEntrada = (todayCaixa.debito||0)+(todayCaixa.credito||0)+(todayCaixa.pix||0)+(todayCaixa.dinheiro||0)+(todayCaixa.outrosEntrada||0);
+  const totalSaida = (todayCaixa.compras||0)+(todayCaixa.salarios||0)+(todayCaixa.utilidades||0)+(todayCaixa.outrosSaida||0);
+  const alertas = estoque.filter(p => p.qtd <= p.min).length;
+
+  document.getElementById('dash-metrics').innerHTML = `
+    <div class="metric-card green"><i class="ti ti-trending-up m-icon"></i><div class="m-label">Vendas hoje</div><div class="m-value">${brl(totalEntrada)}</div></div>
+    <div class="metric-card red"><i class="ti ti-trending-down m-icon"></i><div class="m-label">Custos hoje</div><div class="m-value">${brl(totalSaida)}</div></div>
+    <div class="metric-card ${totalEntrada-totalSaida>=0?'green':'red'}"><i class="ti ti-cash m-icon"></i><div class="m-label">Resultado</div><div class="m-value">${brl(totalEntrada-totalSaida)}</div></div>
+    <div class="metric-card amber"><i class="ti ti-alert-triangle m-icon"></i><div class="m-label">Alertas de estoque</div><div class="m-value">${alertas}</div></div>
+  `;
+
+  const alertRows = estoque.filter(p => p.qtd <= p.min);
+  const dA = document.getElementById('dash-estoque-alerts');
+  dA.innerHTML = alertRows.length ? alertRows.map(p=>`<tr><td class="td-name">${p.nome}</td><td>${p.categoria}</td><td>${p.qtd} ${p.unidade}</td><td>${p.qtd===0?'<span class="badge badge-red">Esgotado</span>':'<span class="badge badge-amber">Baixo</span>'}</td></tr>`).join('') : `<tr><td colspan="4"><div class="empty-state" style="padding:1.5rem"><i class="ti ti-check"></i><p>Sem alertas</p></div></td></tr>`;
+
+  const dN = document.getElementById('dash-nf-recent');
+  const forns = DB.get('fornecedores');
+  dN.innerHTML = nfs.slice(-4).reverse().map(n=>{
+    const f = forns.find(f=>f.id===n.fornecedorId);
+    return `<tr><td class="td-name">${f?f.nome:n.fornecedorId}</td><td>${n.data}</td><td>${brl(n.total)}</td></tr>`;
+  }).join('') || `<tr><td colspan="3"><div class="empty-state" style="padding:1.5rem"><p>Nenhuma NF</p></div></td></tr>`;
+
+  const dC = document.getElementById('dash-caixa-recent');
+  dC.innerHTML = caixas.slice(-4).reverse().map(c=>{
+    const e=(c.debito||0)+(c.credito||0)+(c.pix||0)+(c.dinheiro||0)+(c.outrosEntrada||0);
+    const s=(c.compras||0)+(c.salarios||0)+(c.utilidades||0)+(c.outrosSaida||0);
+    const r=e-s;
+    return `<tr><td>${c.data}</td><td style="color:var(--green)">${brl(e)}</td><td style="color:${r>=0?'var(--green)':'var(--red)'}">${brl(r)}</td></tr>`;
+  }).join('') || `<tr><td colspan="3"><div class="empty-state" style="padding:1.5rem"><p>Nenhum caixa</p></div></td></tr>`;
+}
+
+// ===== NOTAS FISCAIS =====
+function renderNF() {
+  const nfs = DB.get('nf');
+  const forns = DB.get('fornecedores');
+  const filtered = nfs.filter(n => !_nfBusca || n.numero.toLowerCase().includes(_nfBusca) || (forns.find(f=>f.id===n.fornecedorId)?.nome||'').toLowerCase().includes(_nfBusca));
+  const tb = document.getElementById('nf-table');
+  tb.innerHTML = filtered.length ? [...filtered].reverse().map(n => {
+    const f = forns.find(f=>f.id===n.fornecedorId);
+    return `<tr>
+      <td class="td-name">${n.numero}</td>
+      <td>${f?f.nome:'—'}</td>
+      <td>${n.data}</td>
+      <td>${n.emissao||'—'}</td>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${n.natureza||''}">${n.natureza||'—'}</td>
+      <td><span class="badge badge-blue">${n.categoria}</span></td>
+      <td>${n.itens.length} item(s)</td>
+      <td style="color:var(--amber)">${n.impostos?brl(n.impostos):'—'}</td>
+      <td style="color:var(--accent);font-weight:500">${brl(n.total)}</td>
+      <td><div class="td-actions">
+        <button class="btn btn-sm" onclick="editNF('${n.id}')"><i class="ti ti-eye"></i></button>
+        <button class="btn btn-sm btn-danger" onclick="deleteNF('${n.id}')"><i class="ti ti-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="7"><div class="empty-state"><i class="ti ti-file-off"></i><p>Nenhuma nota fiscal registrada</p></div></td></tr>`;
+}
+
+function filterNF(v) { _nfBusca = v.toLowerCase(); renderNF(); }
+
+function openNewNF() {
+  _editId = null;
+  document.getElementById('modal-nf-title').textContent = 'Nova Nota Fiscal';
+  document.getElementById('nf-numero').value = 'NF-' + String(DB.get('nf').length+1).padStart(6,'0');
+  document.getElementById('nf-data').value = today();
+  document.getElementById('nf-emissao').value = today();
+  document.getElementById('nf-natureza').value = '';
+  document.getElementById('nf-impostos').value = '';
+  document.getElementById('nf-tipo-imposto').value = '';
+  document.getElementById('nf-categoria').value = 'Cervejas';
+  document.getElementById('nf-obs').value = '';
+  resetNFScan();
+  populateFornecedorSelect('nf-fornecedor', '');
+  document.getElementById('nf-items-tbody').innerHTML = '';
+  addNFItem();
+  updateNFTotal();
+  showModal('modal-nf');
+}
+
+function editNF(id) {
+  const nf = DB.get('nf').find(n=>n.id===id);
+  if(!nf) return;
+  _editId = id;
+  document.getElementById('modal-nf-title').textContent = 'Visualizar / Editar NF';
+  document.getElementById('nf-numero').value = nf.numero;
+  document.getElementById('nf-data').value = nf.data;
+  document.getElementById('nf-emissao').value = nf.emissao||'';
+  document.getElementById('nf-natureza').value = nf.natureza||'';
+  document.getElementById('nf-impostos').value = nf.impostos||'';
+  document.getElementById('nf-tipo-imposto').value = nf.tipoImposto||'';
+  document.getElementById('nf-categoria').value = nf.categoria;
+  document.getElementById('nf-obs').value = nf.obs||'';
+  resetNFScan();
+  populateFornecedorSelect('nf-fornecedor', nf.fornecedorId);
+  const tb = document.getElementById('nf-items-tbody');
+  tb.innerHTML = '';
+  nf.itens.forEach(i => addNFItem(i));
+  updateNFTotal();
+  showModal('modal-nf');
+}
+
+function deleteNF(id) {
+  if(!confirm('Remover esta nota fiscal?')) return;
+  DB.set('nf', DB.get('nf').filter(n=>n.id!==id));
+  renderNF();
+  toast('Nota fiscal removida.');
+}
+
+function addNFItem(data={}) {
+  const tb = document.getElementById('nf-items-tbody');
+  const tr = document.createElement('tr');
+  const rowId = uid();
+  tr.id = 'nfrow-'+rowId;
+  tr.innerHTML = `
+    <td><input type="text" value="${data.produto||''}" placeholder="Produto" class="nf-prod"></td>
+    <td><input type="number" value="${data.qtd||''}" placeholder="0" min="0" step="any" class="nf-qtd" oninput="calcNFRow(this)"></td>
+    <td><select class="nf-un"><option>un</option><option>kg</option><option>lt</option><option>cx</option></select></td>
+    <td><input type="number" value="${data.valorUnit||''}" placeholder="0.00" step="0.01" class="nf-vunit" oninput="calcNFRow(this)"></td>
+    <td class="nf-total-cell" style="color:var(--accent);font-weight:500">${data.total?brl(data.total):'—'}</td>
+    <td><button class="btn btn-sm btn-danger" onclick="document.getElementById('nfrow-${rowId}').remove();updateNFTotal()"><i class="ti ti-trash"></i></button></td>
+  `;
+  if(data.unidade) tr.querySelector('.nf-un').value = data.unidade;
+  tb.appendChild(tr);
+}
+
+function calcNFRow(inp) {
+  const row = inp.closest('tr');
+  const qtd = parseFloat(row.querySelector('.nf-qtd').value)||0;
+  const vunit = parseFloat(row.querySelector('.nf-vunit').value)||0;
+  row.querySelector('.nf-total-cell').textContent = brl(qtd*vunit);
+  updateNFTotal();
+}
+
+function updateNFTotal() {
+  let subtotal = 0;
+  document.querySelectorAll('#nf-items-tbody tr').forEach(row => {
+    const qtd = parseFloat(row.querySelector('.nf-qtd')?.value)||0;
+    const vunit = parseFloat(row.querySelector('.nf-vunit')?.value)||0;
+    subtotal += qtd*vunit;
+  });
+  const impostos = parseFloat(document.getElementById('nf-impostos')?.value)||0;
+  const total = subtotal + impostos;
+  if(document.getElementById('nf-subtotal-display')) document.getElementById('nf-subtotal-display').textContent = brl(subtotal);
+  if(document.getElementById('nf-impostos-display')) document.getElementById('nf-impostos-display').textContent = brl(impostos);
+  document.getElementById('nf-total-display').textContent = brl(total);
+}
+
+function saveNF() {
+  const numero = document.getElementById('nf-numero').value.trim();
+  const fornId = document.getElementById('nf-fornecedor').value;
+  const data = document.getElementById('nf-data').value;
+  const categoria = document.getElementById('nf-categoria').value;
+  if(!numero || !data) { toast('Preencha os campos obrigatórios.','error'); return; }
+
+  const itens = [];
+  let total = 0;
+  document.querySelectorAll('#nf-items-tbody tr').forEach(row => {
+    const produto = row.querySelector('.nf-prod')?.value.trim();
+    const qtd = parseFloat(row.querySelector('.nf-qtd')?.value)||0;
+    const unidade = row.querySelector('.nf-un')?.value;
+    const valorUnit = parseFloat(row.querySelector('.nf-vunit')?.value)||0;
+    if(produto) { itens.push({produto, qtd, unidade, valorUnit, total: qtd*valorUnit}); total += qtd*valorUnit; }
+  });
+
+  const nfs = DB.get('nf');
+  const emissao = document.getElementById('nf-emissao').value;
+  const natureza = document.getElementById('nf-natureza').value.trim();
+  const impostos = parseFloat(document.getElementById('nf-impostos').value)||0;
+  const tipoImposto = document.getElementById('nf-tipo-imposto').value;
+  const subtotal = total;
+  const totalComImpostos = subtotal + impostos;
+  const obj = { id: _editId||uid(), numero, fornecedorId: fornId, data, emissao, natureza, categoria, itens, total: totalComImpostos, subtotal, impostos, tipoImposto, obs: document.getElementById('nf-obs').value };
+
+  if(_editId) {
+    const oldNF = nfs.find(n=>n.id===_editId);
+    // Reverter estoque da NF antiga antes de reaplicar
+    if(oldNF) {
+      const estoque = DB.get('estoque');
+      oldNF.itens.forEach(item => {
+        const idx = estoque.findIndex(p => p.nome.toLowerCase()===item.produto.toLowerCase());
+        if(idx>=0) estoque[idx].qtd = Math.max(0, estoque[idx].qtd - item.qtd);
+      });
+      DB.set('estoque', estoque);
+    }
+    const idx = nfs.findIndex(n=>n.id===_editId);
+    nfs[idx] = obj;
+  } else {
+    nfs.push(obj);
+    // Atualizar fornecedor
+    const forns = DB.get('fornecedores');
+    const fi = forns.findIndex(f=>f.id===fornId);
+    if(fi>=0) { forns[fi].totalComprado = (forns[fi].totalComprado||0)+total; forns[fi].ultimaCompra = data; DB.set('fornecedores',forns); }
+  }
+
+  // Atualizar estoque com os itens da NF
+  const estoque = DB.get('estoque');
+  let novos = 0, atualizados = 0;
+  itens.forEach(item => {
+    const idx = estoque.findIndex(p => p.nome.toLowerCase()===item.produto.toLowerCase());
+    if(idx>=0) {
+      estoque[idx].qtd += item.qtd;
+      if(item.valorUnit > 0) estoque[idx].custo = item.valorUnit;
+      if(fornId) estoque[idx].fornecedorId = fornId;
+      atualizados++;
+    } else {
+      estoque.push({
+        id: uid(),
+        nome: item.produto,
+        categoria: categoria,
+        fornecedorId: fornId,
+        qtd: item.qtd,
+        unidade: item.unidade,
+        min: 0,
+        custo: item.valorUnit,
+      });
+      novos++;
+    }
+  });
+  DB.set('estoque', estoque);
+
+  DB.set('nf', nfs);
+  closeModal('modal-nf');
+  renderNF();
+  const msg = _editId
+    ? `NF atualizada. Estoque recalculado (${atualizados} produto(s) ajustado(s)).`
+    : `NF salva! ${atualizados} produto(s) atualizados e ${novos} novo(s) adicionado(s) ao estoque.`;
+  toast(msg);
+}
+
+// ===== ESTOQUE =====
+function getEstoqueStatus(p) {
+  if(p.qtd===0) return ['badge-red','Esgotado'];
+  if(p.qtd<=p.min) return ['badge-amber','Baixo'];
+  return ['badge-green','Normal'];
+}
+
+function renderEstoque() {
+  const estoque = DB.get('estoque');
+  const forns = DB.get('fornecedores');
+  let filtered = estoque.filter(p => {
+    const matchCat = _estoqueFilter==='todos' || (_estoqueFilter==='alerta' ? p.qtd<=p.min : p.categoria===_estoqueFilter);
+    const matchBusca = !_estoqueBusca || p.nome.toLowerCase().includes(_estoqueBusca);
+    return matchCat && matchBusca;
+  });
+
+  const tb = document.getElementById('estoque-table');
+  tb.innerHTML = filtered.length ? filtered.map(p => {
+    const f = forns.find(f=>f.id===p.fornecedorId);
+    const [cls,label] = getEstoqueStatus(p);
+    return `<tr>
+      <td class="td-name">${p.nome}</td>
+      <td><span class="badge badge-gray">${p.categoria}</span></td>
+      <td>${f?f.nome:'—'}</td>
+      <td style="font-weight:500;color:${p.qtd<=p.min?'var(--amber)':''}">${p.qtd} ${p.unidade}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <input type="number" value="${p.min}" min="0" step="1"
+            style="width:60px;background:var(--bg3);border:1px solid var(--border2);border-radius:4px;color:var(--text);font-size:12px;padding:3px 6px;font-family:var(--font-sans);outline:none;"
+            onchange="saveMinEstoque('${p.id}', this.value)"
+            onfocus="this.style.borderColor='var(--accent)'"
+            onblur="this.style.borderColor='var(--border2)'"
+            title="Clique para editar o mínimo">
+          <span style="color:var(--text3);font-size:12px">${p.unidade}</span>
+        </div>
+      </td>
+      <td>${brl(p.custo)}</td>
+      <td><span class="badge ${cls}">${label}</span></td>
+      <td><div class="td-actions">
+        <button class="btn btn-sm" onclick="openAjuste('${p.id}')"><i class="ti ti-adjustments"></i></button>
+        <button class="btn btn-sm" onclick="editProduto('${p.id}')"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-sm btn-danger" onclick="deleteProduto('${p.id}')"><i class="ti ti-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="8"><div class="empty-state"><i class="ti ti-box-off"></i><p>Nenhum produto encontrado</p></div></td></tr>`;
+
+  // update badge on nav
+  const alertas = DB.get('estoque').filter(p=>p.qtd<=p.min).length;
+  const nav = document.getElementById('nav-estoque');
+  const existing = nav.querySelector('.nav-badge');
+  if(existing) existing.remove();
+  if(alertas>0) nav.innerHTML += `<span class="nav-badge">${alertas}</span>`;
+}
+
+function filterEstoque(v) { _estoqueBusca = v.toLowerCase(); renderEstoque(); }
+function setEstoqueFilter(f, el) {
+  _estoqueFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderEstoque();
+}
+
+function openNewProduto() {
+  _editId = null;
+  document.getElementById('modal-produto-title').textContent = 'Novo Produto';
+  ['prod-nome','prod-qtd','prod-min','prod-custo'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('prod-categoria').value='Cervejas';
+  document.getElementById('prod-unidade').value='un';
+  populateFornecedorSelect('prod-fornecedor','');
+  showModal('modal-produto');
+}
+
+function editProduto(id) {
+  const p = DB.get('estoque').find(e=>e.id===id);
+  if(!p) return;
+  _editId = id;
+  document.getElementById('modal-produto-title').textContent = 'Editar Produto';
+  document.getElementById('prod-nome').value = p.nome;
+  document.getElementById('prod-categoria').value = p.categoria;
+  document.getElementById('prod-qtd').value = p.qtd;
+  document.getElementById('prod-unidade').value = p.unidade;
+  document.getElementById('prod-min').value = p.min;
+  document.getElementById('prod-custo').value = p.custo;
+  populateFornecedorSelect('prod-fornecedor', p.fornecedorId);
+  showModal('modal-produto');
+}
+
+function saveProduto() {
+  const nome = document.getElementById('prod-nome').value.trim();
+  if(!nome) { toast('Digite o nome do produto.','error'); return; }
+  const obj = {
+    id: _editId||uid(),
+    nome,
+    categoria: document.getElementById('prod-categoria').value,
+    fornecedorId: document.getElementById('prod-fornecedor').value,
+    qtd: parseFloat(document.getElementById('prod-qtd').value)||0,
+    unidade: document.getElementById('prod-unidade').value,
+    min: parseFloat(document.getElementById('prod-min').value)||0,
+    custo: parseFloat(document.getElementById('prod-custo').value)||0,
+  };
+  const estoque = DB.get('estoque');
+  if(_editId) { const i=estoque.findIndex(e=>e.id===_editId); estoque[i]=obj; }
+  else estoque.push(obj);
+  DB.set('estoque',estoque);
+  closeModal('modal-produto');
+  renderEstoque();
+  toast(_editId?'Produto atualizado.':'Produto adicionado.');
+}
+
+function deleteProduto(id) {
+  if(!confirm('Remover este produto do estoque?')) return;
+  DB.set('estoque',DB.get('estoque').filter(e=>e.id!==id));
+  renderEstoque();
+  toast('Produto removido.');
+}
+
+function openAjuste(id) {
+  _ajusteId = id;
+  const p = DB.get('estoque').find(e=>e.id===id);
+  document.getElementById('ajuste-prod-info').textContent = p.nome + ' — atual: ' + p.qtd + ' ' + p.unidade;
+  document.getElementById('ajuste-qtd').value = '';
+  document.getElementById('ajuste-motivo').value = '';
+  document.getElementById('ajuste-op').value = 'add';
+  showModal('modal-ajuste');
+}
+
+function aplicarAjuste() {
+  const estoque = DB.get('estoque');
+  const i = estoque.findIndex(e=>e.id===_ajusteId);
+  if(i<0) return;
+  const op = document.getElementById('ajuste-op').value;
+  const qtd = parseFloat(document.getElementById('ajuste-qtd').value)||0;
+  if(op==='add') estoque[i].qtd += qtd;
+  else if(op==='sub') estoque[i].qtd = Math.max(0, estoque[i].qtd - qtd);
+  else estoque[i].qtd = qtd;
+  DB.set('estoque',estoque);
+  closeModal('modal-ajuste');
+  renderEstoque();
+  toast('Estoque ajustado.');
+}
+
+// ===== FORNECEDORES =====
+function renderFornecedores() {
+  const forns = DB.get('fornecedores');
+  const nfs = DB.get('nf');
+  const filtered = forns.filter(f => !_fornBusca || f.nome.toLowerCase().includes(_fornBusca));
+  const tb = document.getElementById('fornecedores-table');
+  tb.innerHTML = filtered.length ? filtered.map(f => {
+    const compras = nfs.filter(n=>n.fornecedorId===f.id).length;
+    return `<tr>
+      <td class="td-name">${f.nome}</td>
+      <td>${f.categorias||'—'}</td>
+      <td>${f.contato||'—'}</td>
+      <td style="color:var(--text3);font-size:12px">${f.cnpj||'—'}</td>
+      <td style="color:var(--accent);font-weight:500">${brl(f.totalComprado||0)}</td>
+      <td>${f.ultimaCompra||'—'}</td>
+      <td><div class="td-actions">
+        <button class="btn btn-sm" onclick="editFornecedor('${f.id}')"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-sm btn-danger" onclick="deleteFornecedor('${f.id}')"><i class="ti ti-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="7"><div class="empty-state"><i class="ti ti-truck-off"></i><p>Nenhum fornecedor cadastrado</p></div></td></tr>`;
+}
+
+function filterFornecedores(v) { _fornBusca = v.toLowerCase(); renderFornecedores(); }
+
+function openNewFornecedor() {
+  _editId = null;
+  document.getElementById('modal-fornecedor-title').textContent = 'Novo Fornecedor';
+  ['forn-nome','forn-contato','forn-email','forn-cnpj','forn-categorias','forn-obs'].forEach(id=>document.getElementById(id).value='');
+  showModal('modal-fornecedor');
+}
+
+function editFornecedor(id) {
+  const f = DB.get('fornecedores').find(f=>f.id===id);
+  if(!f) return;
+  _editId = id;
+  document.getElementById('modal-fornecedor-title').textContent = 'Editar Fornecedor';
+  document.getElementById('forn-nome').value = f.nome;
+  document.getElementById('forn-contato').value = f.contato||'';
+  document.getElementById('forn-email').value = f.email||'';
+  document.getElementById('forn-cnpj').value = f.cnpj||'';
+  document.getElementById('forn-categorias').value = f.categorias||'';
+  document.getElementById('forn-obs').value = f.obs||'';
+  showModal('modal-fornecedor');
+}
+
+function saveFornecedor() {
+  const nome = document.getElementById('forn-nome').value.trim();
+  if(!nome) { toast('Digite o nome do fornecedor.','error'); return; }
+  const obj = {
+    id: _editId||uid(), nome,
+    contato: document.getElementById('forn-contato').value,
+    email: document.getElementById('forn-email').value,
+    cnpj: document.getElementById('forn-cnpj').value,
+    categorias: document.getElementById('forn-categorias').value,
+    obs: document.getElementById('forn-obs').value,
+    totalComprado: 0,
+    ultimaCompra: '',
+  };
+  const forns = DB.get('fornecedores');
+  if(_editId) {
+    const i=forns.findIndex(f=>f.id===_editId);
+    obj.totalComprado = forns[i].totalComprado||0;
+    obj.ultimaCompra = forns[i].ultimaCompra||'';
+    forns[i]=obj;
+  } else forns.push(obj);
+  DB.set('fornecedores',forns);
+  closeModal('modal-fornecedor');
+  renderFornecedores();
+  populateFornecedorSelect('nf-fornecedor','');
+  populateFornecedorSelect('prod-fornecedor','');
+  toast(_editId?'Fornecedor atualizado.':'Fornecedor adicionado.');
+}
+
+function deleteFornecedor(id) {
+  if(!confirm('Remover este fornecedor?')) return;
+  DB.set('fornecedores',DB.get('fornecedores').filter(f=>f.id!==id));
+  renderFornecedores();
+  toast('Fornecedor removido.');
+}
+
+function populateFornecedorSelect(selectId, selectedId) {
+  const sel = document.getElementById(selectId);
+  if(!sel) return;
+  const forns = DB.get('fornecedores');
+  sel.innerHTML = '<option value="">Selecionar fornecedor...</option>' +
+    forns.map(f=>`<option value="${f.id}" ${f.id===selectedId?'selected':''}>${f.nome}</option>`).join('');
+}
+
+// ===== CAIXA =====
+function initCaixa() {
+  const d = document.getElementById('caixa-date');
+  d.value = today();
+  loadCaixaForDate(today());
+}
+
+function loadCaixaForDate(data) {
+  const caixas = DB.get('caixas');
+  const c = caixas.find(cx=>cx.data===data)||{};
+  ['debito','credito','pix','dinheiro','outrosEntrada','compras','salarios','utilidades','outrosSaida'].forEach(k=>{
+    const el = document.getElementById('cx-'+k.replace(/([A-Z])/g,'-$1').toLowerCase());
+    if(el) el.value = c[k]||'';
+  });
+  document.getElementById('cx-obs').value = c.obs||'';
+  updateCaixaTotals();
+}
+
+function updateCaixaTotals() {
+  const g = id => parseFloat(document.getElementById(id)?.value)||0;
+  const entrada = g('cx-debito')+g('cx-credito')+g('cx-pix')+g('cx-dinheiro')+g('cx-outros-entrada');
+  const saida = g('cx-compras')+g('cx-salarios')+g('cx-utilidades')+g('cx-outros-saida');
+  const res = entrada-saida;
+  const margem = entrada>0 ? ((res/entrada)*100).toFixed(1) : 0;
+
+  document.getElementById('cx-total-entrada').textContent = brl(entrada);
+  document.getElementById('cx-total-saida').textContent = brl(saida);
+  const rEl = document.getElementById('cx-resultado');
+  rEl.textContent = brl(res);
+  rEl.className = 'resultado-value '+(res>=0?'positive':'negative');
+  document.getElementById('cx-r-entrada').textContent = brl(entrada);
+  document.getElementById('cx-r-saida').textContent = brl(saida);
+  document.getElementById('cx-margem').textContent = margem+'%';
+  document.getElementById('cx-r-debito').textContent = brl(g('cx-debito'));
+  document.getElementById('cx-r-credito').textContent = brl(g('cx-credito'));
+  document.getElementById('cx-r-pix').textContent = brl(g('cx-pix'));
+  document.getElementById('cx-r-dinheiro').textContent = brl(g('cx-dinheiro'));
+}
+
+function saveCaixa() {
+  const g = id => parseFloat(document.getElementById(id)?.value)||0;
+  const data = document.getElementById('caixa-date').value;
+  const obj = {
+    data,
+    debito: g('cx-debito'), credito: g('cx-credito'), pix: g('cx-pix'), dinheiro: g('cx-dinheiro'), outrosEntrada: g('cx-outros-entrada'),
+    compras: g('cx-compras'), salarios: g('cx-salarios'), utilidades: g('cx-utilidades'), outrosSaida: g('cx-outros-saida'),
+    obs: document.getElementById('cx-obs').value,
+  };
+  const caixas = DB.get('caixas');
+  const idx = caixas.findIndex(c=>c.data===data);
+  if(idx>=0) caixas[idx]=obj; else caixas.push(obj);
+  DB.set('caixas',caixas);
+  toast('Caixa salvo com sucesso.');
+}
+
+function exportCaixaCSV() {
+  const caixas = DB.get('caixas');
+  const headers = ['Data','Débito','Crédito','PIX','Dinheiro','Outros Entrada','Compras','Salários','Utilidades','Outros Saída','Total Entradas','Total Saídas','Resultado','Observações'];
+  const rows = caixas.map(c=>{
+    const e=(c.debito||0)+(c.credito||0)+(c.pix||0)+(c.dinheiro||0)+(c.outrosEntrada||0);
+    const s=(c.compras||0)+(c.salarios||0)+(c.utilidades||0)+(c.outrosSaida||0);
+    return [c.data,c.debito||0,c.credito||0,c.pix||0,c.dinheiro||0,c.outrosEntrada||0,c.compras||0,c.salarios||0,c.utilidades||0,c.outrosSaida||0,e,s,e-s,c.obs||''].join(',');
+  });
+  const csv = [headers.join(','),...rows].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download = 'caixas_barmanager.csv';
+  a.click();
+  toast('CSV exportado.');
+}
+
+// ===== HISTÓRICO =====
+function renderHistorico() {
+  const caixas = DB.get('caixas');
+  const tb = document.getElementById('historico-table');
+  tb.innerHTML = caixas.length ? [...caixas].reverse().map(c=>{
+    const e=(c.debito||0)+(c.credito||0)+(c.pix||0)+(c.dinheiro||0)+(c.outrosEntrada||0);
+    const s=(c.compras||0)+(c.salarios||0)+(c.utilidades||0)+(c.outrosSaida||0);
+    const r=e-s;
+    return `<tr>
+      <td class="td-name">${c.data}</td>
+      <td>${brl(c.debito||0)}</td><td>${brl(c.credito||0)}</td>
+      <td>${brl(c.pix||0)}</td><td>${brl(c.dinheiro||0)}</td>
+      <td style="color:var(--green);font-weight:500">${brl(e)}</td>
+      <td style="color:var(--red)">${brl(s)}</td>
+      <td style="color:${r>=0?'var(--green)':'var(--red)'};font-weight:500">${brl(r)}</td>
+      <td><button class="btn btn-sm" onclick="loadHistoricoCaixa('${c.data}')"><i class="ti ti-external-link"></i></button></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="9"><div class="empty-state"><i class="ti ti-calendar-off"></i><p>Nenhum fechamento registrado</p></div></td></tr>`;
+}
+
+function loadHistoricoCaixa(data) {
+  showPage('caixa', document.querySelector('.nav-item:nth-child(8)'));
+  document.querySelector('[onclick="showPage(\'caixa\',this)"]').classList.add('active');
+  document.getElementById('caixa-date').value = data;
+  loadCaixaForDate(data);
+}
+
+// ===== CONFIG =====
+function loadConfig() {
+  const cfg = DB.get('config',{});
+  document.getElementById('cfg-nome').value = cfg.nome||'';
+  document.getElementById('cfg-cnpj').value = cfg.cnpj||'';
+  document.getElementById('cfg-responsavel').value = cfg.responsavel||'';
+  document.getElementById('cfg-telefone').value = cfg.telefone||'';
+  // Load API key status
+  const key = DB.get('apiKey', null);
+  const inp = document.getElementById('cfg-apikey');
+  const status = document.getElementById('apikey-status');
+  if(key) {
+    inp.value = key;
+    status.innerHTML = '<span style="color:var(--green)"><i class="ti ti-check"></i> Chave configurada — leitura de NF por IA disponível.</span>';
+  } else {
+    inp.value = '';
+    status.innerHTML = '<span style="color:var(--text3)"><i class="ti ti-info-circle"></i> Nenhuma chave configurada. Sem ela, o preenchimento automático pedirá a chave ao usar.</span>';
+  }
+}
+function toggleApiKeyVisibility() {
+  const inp = document.getElementById('cfg-apikey');
+  const icon = document.getElementById('apikey-eye-icon');
+  if(inp.type === 'password') { inp.type = 'text'; icon.className = 'ti ti-eye-off'; }
+  else { inp.type = 'password'; icon.className = 'ti ti-eye'; }
+}
+function saveApiKey() {
+  const val = document.getElementById('cfg-apikey').value.trim();
+  if(!val || val.length < 10) { toast('Chave inválida. Verifique e tente novamente.', 'error'); return; }
+  DB.set('apiKey', val);
+  document.getElementById('apikey-status').innerHTML = '<span style="color:var(--green)"><i class="ti ti-check"></i> Chave salva com sucesso!</span>';
+  toast('Chave de API salva.');
+}
+function clearApiKey() {
+  DB.set('apiKey', null);
+  document.getElementById('cfg-apikey').value = '';
+  document.getElementById('apikey-status').innerHTML = '<span style="color:var(--text3)"><i class="ti ti-info-circle"></i> Chave removida.</span>';
+  toast('Chave de API removida.');
+}
+function saveConfig() {
+  DB.set('config',{ nome:document.getElementById('cfg-nome').value, cnpj:document.getElementById('cfg-cnpj').value, responsavel:document.getElementById('cfg-responsavel').value, telefone:document.getElementById('cfg-telefone').value });
+  toast('Configurações salvas.');
+}
+
+function exportAllData() {
+  const data = { fornecedores:DB.get('fornecedores'), estoque:DB.get('estoque'), nf:DB.get('nf'), caixas:DB.get('caixas'), config:DB.get('config',{}) };
+  const a = document.createElement('a');
+  a.href = 'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(data,null,2));
+  a.download = 'barmanager_backup.json';
+  a.click();
+  toast('Backup exportado.');
+}
+
+function confirmReset() {
+  if(confirm('Isso vai apagar TODOS os dados. Deseja continuar?')) {
+    ['fornecedores','estoque','nf','caixas','config','seeded'].forEach(k=>localStorage.removeItem('bm_'+k));
+    location.reload();
+  }
+}
+
+
+// ===== ESTOQUE MIN INLINE =====
+function saveMinEstoque(id, val) {
+  const estoque = DB.get('estoque');
+  const i = estoque.findIndex(e => e.id === id);
+  if(i < 0) return;
+  estoque[i].min = parseFloat(val) || 0;
+  DB.set('estoque', estoque);
+  renderEstoque();
+  toast('Mínimo atualizado.');
+}
+
+// ===== AI SCAN NF =====
+function handleNFDrop(e) {
+  e.preventDefault();
+  document.getElementById('nf-scan-area').style.borderColor = 'var(--border2)';
+  const file = e.dataTransfer.files[0];
+  if(file && file.type.startsWith('image/')) scanNFFromFile(file);
+}
+
+function resetNFScan() {
+  document.getElementById('nf-scan-idle').style.display = 'block';
+  document.getElementById('nf-scan-loading').style.display = 'none';
+  document.getElementById('nf-scan-preview').style.display = 'none';
+  document.getElementById('nf-foto-input').value = '';
+}
+
+async function scanNFFromFile(file) {
+  if(!file) return;
+  document.getElementById('nf-scan-idle').style.display = 'none';
+  document.getElementById('nf-scan-loading').style.display = 'block';
+  document.getElementById('nf-scan-preview').style.display = 'none';
+
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const base64 = e.target.result.split(',')[1];
+    const mediaType = file.type;
+    try {
+      const result = await callClaudeVision(base64, mediaType);
+      applyNFScanResult(result);
+      // show preview
+      document.getElementById('nf-scan-img').src = e.target.result;
+      document.getElementById('nf-scan-loading').style.display = 'none';
+      document.getElementById('nf-scan-preview').style.display = 'flex';
+    } catch(err) {
+      document.getElementById('nf-scan-loading').style.display = 'none';
+      document.getElementById('nf-scan-idle').style.display = 'block';
+      toast('Erro ao ler a nota: ' + err.message, 'error');
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function callClaudeVision(base64, mediaType) {
+  const prompt = `Você é um assistente especializado em leitura de DANFE (Documento Auxiliar da Nota Fiscal Eletrônica) brasileiros.
+Analise com atenção a imagem desta nota fiscal seguindo as instruções de localização de cada campo:
+
+LOCALIZAÇÃO DOS CAMPOS NO DANFE:
+- NÚMERO DA NF: Canto inferior esquerdo da imagem (campo "NOTA FISCAL ELETRÔNICA" ou "NÚMERO"), geralmente 6 a 9 dígitos. NÃO confundir com a chave de acesso de 44 dígitos.
+- DATA DE EMISSÃO: Canto superior direito, campo "DATA EMISSÃO" (formato DD/MM/AAAA)
+- DATA DE SAÍDA/ENTRADA: Canto superior direito, campo "DATA SAÍDA/ENT" ou "DATA SAÍDA" (formato DD/MM/AAAA)
+- NATUREZA DA OPERAÇÃO: Campo "NATUREZA DA OPERAÇÃO" no cabeçalho, logo abaixo do emitente
+- FORNECEDOR/EMITENTE: Nome/razão social no cabeçalho superior esquerdo (campo "NOME / RAZÃO SOCIAL" do emitente, NÃO do destinatário)
+- CNPJ DO EMITENTE: Campo "CNPJ" do emitente no cabeçalho (NÃO o CNPJ do destinatário)
+- PRODUTOS: Tabela "DADOS DO PRODUTO / SERVIÇO" na parte inferior — coluna "DESCRIÇÃO DO PRODUTO/SERVIÇO" para o nome, coluna "QTDE" para quantidade, coluna "UND" para unidade, coluna "VALOR UNIT" para valor unitário
+- IMPOSTOS: Seção "CÁLCULO DO IMPOSTO" — some os valores de ICMS + PIS + COFINS + IPI para obter o total de impostos. O tipo principal é o que tiver maior valor.
+
+Retorne APENAS o JSON abaixo, sem texto adicional, sem markdown, sem explicações:
+
+{
+  "numero": "número da NF (somente dígitos, ex: 005424410)",
+  "dataEntrada": "data de entrada no formato YYYY-MM-DD",
+  "dataEmissao": "data de emissão no formato YYYY-MM-DD",
+  "natureza": "texto exato do campo natureza da operação",
+  "fornecedor": "razão social do emitente",
+  "cnpjFornecedor": "CNPJ do emitente apenas dígitos",
+  "impostos": 0.00,
+  "tipoImposto": "tipo(s) de imposto principal(is), ex: ICMS, PIS/COFINS",
+  "itens": [
+    {
+      "produto": "descrição exata do produto conforme consta na nota",
+      "qtd": 0,
+      "unidade": "UN ou KG ou CX etc",
+      "valorUnit": 0.00
+    }
+  ]
+}
+
+Se algum campo não estiver visível, use null. Para valores numéricos não visíveis, use 0.
+Liste TODOS os produtos da tabela de produtos.`;
+
+  // Get API key - stored locally or prompt user
+  let apiKey = DB.get('apiKey', null);
+  if(!apiKey) {
+    apiKey = prompt('Para usar o leitor de NF por IA, cole sua chave do Google AI Studio (Gemini):\n(Obtenha gratuitamente em: aistudio.google.com → Get API Key)\n\nA chave será salva localmente no seu navegador.');
+    if(!apiKey) throw new Error('Chave de API não informada.');
+    DB.set('apiKey', apiKey.trim());
+  }
+
+  let response;
+  try {
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+    response = await fetch(geminiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { inline_data: { mime_type: mediaType, data: base64 } },
+            { text: prompt }
+          ]
+        }],
+        generationConfig: {
+          temperature: 0,
+          responseMimeType: 'application/json'
+        }
+      })
+    });
+  } catch(fetchErr) {
+    throw new Error('Não foi possível conectar à API. Verifique sua conexão com a internet.');
+  }
+
+  if(response.status === 400 || response.status === 401 || response.status === 403) {
+    const errBody = await response.json().catch(()=>({}));
+    const msg = errBody?.error?.message || '';
+    if(msg.toLowerCase().includes('api key') || response.status === 403) {
+      DB.set('apiKey', null);
+      throw new Error('Chave de API inválida ou sem permissão. Ela foi removida — tente novamente para inserir uma nova chave.');
+    }
+    throw new Error('Erro na API (' + response.status + '): ' + msg);
+  }
+  if(!response.ok) {
+    const errBody = await response.json().catch(()=>({}));
+    throw new Error('Erro na API (' + response.status + '): ' + (errBody?.error?.message || response.statusText));
+  }
+
+  const data = await response.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  if(!text) throw new Error('A IA não retornou dados. Tente novamente com uma foto mais nítida.');
+  const clean = text.replace(/```json|```/g,'').trim();
+  return JSON.parse(clean);
+}
+
+function applyNFScanResult(data) {
+  if(!data) return;
+  if(data.numero) document.getElementById('nf-numero').value = data.numero;
+  if(data.dataEntrada) document.getElementById('nf-data').value = data.dataEntrada;
+  if(data.dataEmissao) document.getElementById('nf-emissao').value = data.dataEmissao;
+  if(data.natureza) document.getElementById('nf-natureza').value = data.natureza;
+  if(data.impostos) document.getElementById('nf-impostos').value = data.impostos;
+  if(data.tipoImposto) {
+    const sel = document.getElementById('nf-tipo-imposto');
+    // try to match existing option
+    const opt = [...sel.options].find(o => o.value && data.tipoImposto.toUpperCase().includes(o.value.split('/')[0]));
+    if(opt) sel.value = opt.value; else sel.value = '';
+  }
+
+  // match fornecedor by name or CNPJ
+  if(data.fornecedor || data.cnpjFornecedor) {
+    const forns = DB.get('fornecedores');
+    const match = forns.find(f =>
+      (data.cnpjFornecedor && f.cnpj && f.cnpj.replace(/\D/g,'') === data.cnpjFornecedor.replace(/\D/g,'')) ||
+      (data.fornecedor && f.nome.toLowerCase().includes(data.fornecedor.toLowerCase().substring(0,8)))
+    );
+    if(match) document.getElementById('nf-fornecedor').value = match.id;
+  }
+
+  // populate items
+  if(data.itens && data.itens.length > 0) {
+    document.getElementById('nf-items-tbody').innerHTML = '';
+    data.itens.forEach(item => {
+      addNFItem({
+        produto: item.produto||'',
+        qtd: item.qtd||0,
+        unidade: item.unidade||'un',
+        valorUnit: item.valorUnit||0,
+        total: (item.qtd||0)*(item.valorUnit||0)
+      });
+    });
+  }
+  updateNFTotal();
+  toast('Nota fiscal lida com sucesso! Verifique os dados.', 'success');
+}
+
+// ===== MOBILE SIDEBAR =====
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  const isOpen = sidebar.classList.toggle('open');
+  overlay.classList.toggle('open', isOpen);
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+// Auto-close sidebar when a nav item is tapped on mobile
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    if (window.innerWidth <= 768) closeSidebar();
+  });
+});
+
+function updateSidebarDate() {
+  const d = new Date();
+  document.getElementById('sidebar-date').textContent = d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+}
+
+seedIfEmpty();
+updateSidebarDate();
+renderDashboard();
+renderTopbarActions('dashboard');
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay=>{
+  overlay.addEventListener('click', e => { if(e.target===overlay) overlay.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
